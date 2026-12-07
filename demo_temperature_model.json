@@ -1,0 +1,77 @@
+{
+  "format": "coldchain_ridge_v1",
+  "horizon_s": 60,
+  "features": [
+    "current_temp_c",
+    "slope_c_per_min",
+    "std_temp_c"
+  ],
+  "source": "SIMULATION",
+  "created_at": "2026-12-03T02:29:23.433737+00:00",
+  "means": [
+    5.414543690514282,
+    0.3742308304747001,
+    0.1043339877976858
+  ],
+  "scales": [
+    1.351786086628963,
+    0.2584197990210814,
+    0.07372148532413304
+  ],
+  "coef": [
+    1.3265275174452038,
+    0.25809676515950786,
+    0.023541020165697108
+  ],
+  "intercept": 5.789798840430711,
+  "feature_min": [
+    3.523081900812619,
+    0.04461631240514648,
+    0.007439595954129122
+  ],
+  "feature_max": [
+    8.420534108139595,
+    0.8015291609261288,
+    0.23483031418481
+  ],
+  "train_experiment_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "test_experiment_ids": [
+    7,
+    8,
+    9
+  ],
+  "train_samples": 912,
+  "test_samples": 456,
+  "ridge_alpha": 1,
+  "disclosure": "60秒後溫度；不預知未來補冰或開蓋。來源必須匹配。",
+  "test_by_experiment": [
+    {
+      "experiment_id": 7,
+      "mae_c": 0.004159950871261723,
+      "persistence_mae_c": 0.10043197129480708,
+      "samples": 152
+    },
+    {
+      "experiment_id": 8,
+      "mae_c": 0.008909273236904228,
+      "persistence_mae_c": 0.2990175500692915,
+      "samples": 152
+    },
+    {
+      "experiment_id": 9,
+      "mae_c": 0.010755666827399672,
+      "persistence_mae_c": 0.5022534885328626,
+      "samples": 152
+    }
+  ],
+  "mae_c": 0.007941630311855208,
+  "persistence_mae_c": 0.3005676699656537,
+  "dataset_label": "內建9次合成升溫軌跡，非資料庫實測紀錄；編號僅對應本合成資料集"
+}

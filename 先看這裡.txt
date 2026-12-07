@@ -1,0 +1,140 @@
+冷鏈隨行：iPhone Safari 測試套件
+================================
+
+一、你拿到什麼
+- iphone_test.html：合併好的單檔手機頁，沒有外部CDN，不依賴行動網路。
+- index.html＋app.js：可編輯的前端原始碼，有分段註解。
+- r4_mobile_server/：UNO R4 WiFi可用的網頁伺服器與感測範例。
+- preview_server.py：用Mac先提供模擬頁給iPhone測試。
+- import_mobile.py：把手機實驗JSON匯入既有桌面SQLite的工具。
+- demo_temperature_model.json：僅由合成資料訓練的可選示範模型。
+- build_page.py：修改前端後重新生成單檔網頁與web_page.h。
+
+二、先不用板子，在Mac預覽
+1. 把coldchain_iphone整個資料夾放桌面。
+2. Mac終端機輸入：
+   cd "/Users/dieter/Desktop/coldchain_iphone"
+   python3 preview_server.py
+3. 電腦瀏覽器開：
+   http://localhost:8000/iphone_test.html
+4. iPhone和Mac連同一個Wi-Fi，Safari輸入終端機印出的另一個網址：
+   http://你的Mac區域網路IP:8000/iphone_test.html
+   不要在iPhone輸入localhost，它會指向手機自己。
+5. 維持終端機執行。若macOS詢問是否允許Python區域網路連線，按允許。
+6. 這個測試伺服器只有模擬功能，沒有假裝提供Arduino實測數據。
+7. Ctrl+C可停止電腦測試伺服器。
+
+不要只在iPhone「檔案」App預覽HTML：Quick Look不等於完整Safari網頁環境。
+請從上述HTTP網址或板子網址打開。
+Mac若8000埠被占用，可改preview_server.py內的8000，兩個輸出網址也一併修改。
+
+三、實際騎車：由R4 WiFi自己提供網頁，不帶電腦
+先確認實際板子真的是Arduino UNO R4 WiFi；UNO R3不能直接用這份WiFiS3程式。
+1. Arduino IDE安裝Arduino UNO R4 Boards板套件。
+2. 程式庫管理員安裝OneWire、DallasTemperature、Adafruit MPU6050及相依套件。
+3. 開啟r4_mobile_server/r4_mobile_server.ino。
+   web_page.h務必留在同一資料夾，它已包含完整手機頁，不用分別上傳HTML。
+4. 板型選Arduino UNO R4 WiFi，選正確USB連接埠後上傳。
+5. 接行動電源，等待Wi-Fi啟動（預留約5秒以上）。
+6. iPhone「設定→Wi-Fi」選：ColdChain-R4
+   密碼：coldchain123
+   帳密可以在.ino上方修改。這是示範密碼，正式測試可自行更換。
+7. 顯示「無網際網路」仍維持連線。
+8. Safari輸入完整網址：
+   http://192.168.4.1/
+   若連不上，先接USB看序列埠115200印出的實際IP；確認模組韌體與AP已啟動。
+9. 網頁底部「設定／模擬」→資料來源改成「UNO R4 WiFi 實測」。
+10. API路徑維持 /api/samples，按測試／重新連線。
+11. 收到最新有效數據後，再到「實驗紀錄」按開始。
+
+板子本身不必有行動網路，不需雲端帳號或網址。
+若iPhone跳出小型登入視窗，請改用完整Safari開啟上面的http網址。
+
+四、接線與同學程式整合
+DS18B20 DATA D2；供電和接地依實際模組規格。
+DS18B20 DATA與VCC間需要4.7kΩ上拉，已含上拉的模組則依其說明。
+MPU6050 SDA A4、SCL A5，AD0接地時位址0x68。
+各模組依其規格供電，注意I2C邏輯電壓；不可直接把裸MPU6050當5V模組。
+綠LED D6、黃D7、紅D8；各LED長腳經220～330Ω電阻接輸出腳，短腳GND。
+若同學既有接線不同，修改.ino頂部腳位常數。
+
+範例包含讀感測器、LED基本警報、WiFi熱點、API與手機頁。
+同學可以先獨立燒錄測試，也可把WiFi/API與緩衝部分合併進原本程式。
+請先備份同學程式。
+不要直接用本範例覆蓋你們已調好的震動門檻與腳位。
+感測讀取或WiFi回應仍可能影響取樣，50Hz與±8g並非精密撞擊量測設備。
+感測異常時API傳null，手機保存無效紀錄但不作有效預測。
+
+五、怎麼開始／保存／匯出
+- 「即時監測」：數值、溫度曲線、震動統計、趨勢預警、選用AI。
+- 「設定／模擬」：自由升溫、顛簸、虛擬摔落、時間倍率。
+- 「實驗紀錄」：填實驗名稱、情境、貨物與冰袋備註，按開始。
+- 補冰／固定按鈕會留事件；實測模式需人員真的補冰／固定，按鈕不會控制設備。
+- 開蓋、人工晃動次數與外觀觀察，請按標記事件註記。
+- 按「結束並儲存」後，在下方清單按「匯出實驗」。
+- Safari下載JSON後，可在下載項目／檔案App找到並AirDrop或傳給電腦。
+- 查看摘要會顯示已保存筆數、溫度範圍與震動事件。
+
+正式紀錄使用IndexedDB，不只存在JavaScript記憶體。
+頁面重新開啟可查同一網址的歷史；未結束的實驗會標成中斷。
+但換IP、換通訊協定、換瀏覽器、無痕模式或清除網站資料，可能看不到先前紀錄。
+瀏覽器可能回收網站儲存，請每次結束立即匯出。
+網站不會把資料上傳到任何雲端。
+模擬與ARDUINO來源清楚分開，不會用合成值補成實測值。
+尚未開始實驗時只是預覽，關閉後預覽資料不會成為正式紀錄。
+
+六、斷線／鎖屏／板子重啟
+手機鎖屏或切到其他App，Safari可能暫停輪詢，所以正式實驗請保持前景和螢幕開啟。
+iPhone可在設定→螢幕顯示與亮度→自動鎖定，依測試需求調整；低耗電模式或管理限制可能影響可選設定。
+本頁未宣稱可以在背景穩定記錄。
+板子RAM只保留最近180筆，每秒一筆時約3分鐘，不是永久記憶體。
+短暫斷線後，手機用seq補抓仍在RAM內的數據，避免重複存入。
+超過緩衝範圍會記錄缺口；板子斷電或重啟，緩衝立即消失。
+偵測到不同boot_id時，本次實驗標記中斷，需要重新開始，避免混合兩次開機時間。
+超過5秒無新數據，手機暫停即時溫度與AI判斷，不假裝資料正常。
+180筆並不保證所有斷線都能補回，需實測手機、WiFi與供電的穩定性。
+手機或板子都有電量需求，先用完整30分鐘預跑確認。
+騎乘中由乘客操作，或停車後查看。
+
+七、模型
+右側「即時監測」底部可選電腦版產生的 coldchain_ridge_v1 JSON。
+附的demo_temperature_model.json只可在模擬模式使用；不能當實測模型。
+來源不符、資料不足、補冰後觀察期或超出訓練範圍時暫停AI預警。
+模型預測60秒後溫度；距離超標分鐘仍由另外的線性趨勢外推計算。
+手機頁只作模型載入／推論，不在手機訓練。
+R4內建LED只有基本門檻警報，沒有自動執行桌面模型或手機模型。
+溫度上限8°C是示範設定，依貨物保存標示調整。
+
+八、匯入桌面SQLite
+前提：先開啟之前給你的coldchain_prototype_v2/app.py至少一次，建立data/coldchain.db。
+手機先結束實驗，再匯出最終JSON。
+在Mac執行：
+   cd "/Users/dieter/Desktop/coldchain_iphone"
+   python3 import_mobile.py
+第一個視窗選手機JSON，第二個選桌面版的 data/coldchain.db。
+匯入後回桌面程式按「查詢」，會看到手機的實驗、數據、人工事件與模型紀錄。
+不需要把手機接到電腦，將JSON檔傳到電腦即可。
+重複匯入同一個手機實驗ID會被擋下，不重複灌資料。
+每次匯入使用交易，失敗會回滾，不留下半次實驗。
+無效感測紀錄不灌入數值表，數量保留在備註，原始JSON仍保留原紀錄。
+輸入時間與模型預測保存當時值，不偽造途中曾執行桌面程式。
+桌面內匯入的完整ARDUINO實驗可納入後續實測模型訓練；SIMULATION資料仍只用於模擬模型。
+
+九、修改網頁後
+編輯index.html和app.js後，執行：
+   python3 build_page.py
+它會更新iphone_test.html和r4_mobile_server/web_page.h。
+重新燒錄後板子才會提供新頁面。
+
+十、驗證範圍與限制
+已通過JavaScript語法檢查、DOM／IndexedDB測試：
+趨勢計算、35筆紀錄保存、結束實驗、模型載入推論、API接收與板子重啟中斷。
+前端實際產生的35筆匯出資料已成功匯入桌面SQLite。
+匯入工具另通過6項測試：來源、重複、未結束、時間倒退與失敗回滾等。
+測試是電腦模擬環境，未使用實體iPhone Safari或R4。
+瀏覽器完整視覺測試環境不可用，尚未完成真實Safari顯示確認。
+Arduino範例尚未在R4板上編譯與實測，不宣稱已驗證供電或30分鐘WiFi穩定性。
+
+官方參考
+https://github.com/arduino/ArduinoCore-renesas/tree/main/libraries/WiFiS3/examples/AP_SimpleWebServer
+https://docs.arduino.cc/tutorials/uno-r4-wifi/wifi-examples/
